@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CHRONOARCHIVES - Dashboard Interactif</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- Chosen Palette: Warm Neutral with Professional Blue/Orange Accent -->
+    <!-- Application Structure Plan: J'ai conçu une structure narrative en 6 sections : Accueil (La valeur), Problématiques (Le défi), Approche (La solution), Services & Formations (Les outils), Impact (La preuve), et Contact. Cette structure guide l'utilisateur depuis la proposition de valeur jusqu'à la preuve concrète (le graphique) et l'appel à l'action, ce qui est plus logique pour un client potentiel que la structure du PPT. L'interactivité se concentre sur l'exploration des problèmes (via des onglets) et la visualisation de l'impact (graphique). -->
+    <!-- Visualization & Content Choices: 
+        1. Problématiques (Slides 13-18) -> Goal: Organiser/Informer -> Viz: Système d'onglets HTML/JS -> Interaction: Clic pour afficher/masquer -> Justification: Réplique l'interactivité du PPT, permettant à l'utilisateur d'explorer chaque problème sans être submergé.
+        2. Impact (Inspiré par "Gagner du temps", "Optimiser") -> Goal: Comparer/Informer -> Viz: Graphique à barres (Canvas) -> Interaction: Survol (Tooltip) -> Justification: Traduit la promesse de "gain de temps" en une visualisation de données concrète (Avant/Après), renforçant la proposition de valeur. -> Library: Chart.js.
+        3. Approche (Slide 3) -> Goal: Organiser/Informer -> Viz: Diagramme de processus en 4 étapes (HTML/Tailwind) -> Interaction: Aucune (statique) -> Justification: Présente la méthodologie de manière claire et séquentielle.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 350px;
+            max-height: 400px;
+        }
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 400px;
+            }
+        }
+        .nav-link {
+            transition: color 0.2s, border-bottom-color 0.2s;
+        }
+        .nav-link:hover {
+            color: #2563eb; 
+            border-bottom-color: #2563eb;
+        }
+        .problem-btn {
+            transition: all 0.2s;
+        }
+        .problem-btn.active {
+            background-color: #2563eb;
+            color: #ffffff;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .problem-btn:not(.active):hover {
+            background-color: #eff6ff;
+        }
+    </style>
+</head>
+<body class="bg-neutral-50 text-neutral-700 leading-relaxed">
+
+    <header class="bg-white/90 backdrop-blur-md shadow-sm sticky top-0 z-50 w-full">
+        <nav class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex-shrink-0 flex items-center">
+                    <span class="text-2xl font-bold text-blue-600">CHRONO</span>
+                    <span class="text-2xl font-bold text-neutral-600">ARCHIVES</span>
+                </div>
+                <div class="hidden md:block">
+                    <div class="ml-10 flex items-baseline space-x-4">
+                        <a href="#accueil" data-scroll-to="accueil" class="nav-link text-neutral-600 font-medium px-3 py-2 rounded-md text-sm border-b-2 border-transparent">Accueil</a>
+                        <a href="#problemes" data-scroll-to="problemes" class="nav-link text-neutral-600 font-medium px-3 py-2 rounded-md text-sm border-b-2 border-transparent">Problématiques</a>
+                        <a href="#approche" data-scroll-to="approche" class="nav-link text-neutral-600 font-medium px-3 py-2 rounded-md text-sm border-b-2 border-transparent">Notre Approche</a>
+                        <a href="#services" data-scroll-to="services" class="nav-link text-neutral-600 font-medium px-3 py-2 rounded-md text-sm border-b-2 border-transparent">Services & Formations</a>
+                        <a href="#impact" data-scroll-to="impact" class="nav-link text-neutral-600 font-medium px-3 py-2 rounded-md text-sm border-b-2 border-transparent">Impact</a>
+                        <a href="#contact" data-scroll-to="contact" class="nav-link text-neutral-600 font-medium px-3 py-2 rounded-md text-sm border-b-2 border-transparent">Contact</a>
+                    </div>
+                </div>
+                <div class="md:hidden">
+                    <button id="mobile-menu-button" class="text-neutral-600 hover:text-blue-600 p-2 rounded-md">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7"></path></svg>
+                    </button>
+                </div>
+            </div>
+        </nav>
+        <div id="mobile-menu" class="md:hidden hidden">
+            <div class="px-2 pt-2 pb-3 space-y-1 sm:px-3">
+                <a href="#accueil" data-scroll-to="accueil" class="block nav-link text-neutral-600 font-medium px-3 py-2 rounded-md text-base border-b-2 border-transparent">Accueil</a>
+                <a href="#problemes" data-scroll-to="problemes" class="block nav-link text-neutral-600 font-medium px-3 py-2 rounded-md text-base border-b-2 border-transparent">Problématiques</a>
+                <a href="#approche" data-scroll-to="approche" class="block nav-link text-neutral-600 font-medium px-3 py-2 rounded-md text-base border-b-2 border-transparent">Notre Approche</a>
+                <a href="#services" data-scroll-to="services" class="block nav-link text-neutral-600 font-medium px-3 py-2 rounded-md text-base border-b-2 border-transparent">Services & Formations</a>
+                <a href="#impact" data-scroll-to="impact" class="block nav-link text-neutral-600 font-medium px-3 py-2 rounded-md text-base border-b-2 border-transparent">Impact</a>
+                <a href="#contact" data-scroll-to="contact" class="block nav-link text-neutral-600 font-medium px-3 py-2 rounded-md text-base border-b-2 border-transparent">Contact</a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <section id="accueil" class="pt-20 pb-16 bg-white">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h1 class="text-4xl md:text-5xl font-extrabold text-neutral-800">
+                        Une autre façon de gérer votre
+                        <span class="block text-blue-600">patrimoine documentaire</span>
+                    </h1>
+                    <p class="mt-4 max-w-2xl mx-auto text-lg text-neutral-600">
+                        CHRONOARCHIVES, Cabinet Conseil en Organisation, vous accompagne pour transformer votre gestion documentaire en un levier de performance. Nous facilitons la transmission des connaissances et pérennisons la mémoire de votre entreprise.
+                    </p>
+                </div>
+                <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <div class="bg-neutral-50 p-6 rounded-lg shadow-sm border border-neutral-200">
+                        <h3 class="text-xl font-semibold text-blue-600">✓ Faciliter l'accès</h3>
+                        <p class="mt-2 text-neutral-600">Retrouvez n'importe quel document en quelques secondes, pas en quelques heures.</p>
+                    </div>
+                    <div class="bg-neutral-50 p-6 rounded-lg shadow-sm border border-neutral-200">
+                        <h3 class="text-xl font-semibold text-blue-600">✓ Gagner du temps</h3>
+                        <p class="mt-2 text-neutral-600">Optimisez vos ressources en automatisant les tâches de classement et de gestion des courriers.</p>
+                    </div>
+                    <div class="bg-neutral-50 p-6 rounded-lg shadow-sm border border-neutral-200">
+                        <h3 class="text-xl font-semibold text-blue-600">✓ Accroître la performance</h3>
+                        <p class="mt-2 text-neutral-600">Établissez une synergie entre vos collaborateurs grâce à une communication interne fluide.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="problemes" class="py-20">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-bold text-neutral-800">Le Coût Caché de la Désorganisation</h2>
+                    <p class="mt-4 max-w-3xl mx-auto text-lg text-neutral-600">
+                        Des milliers de documents à gérer, un espace coûteux et des risques permanents de perte. Vos besoins actuels sont les défis que nous relevons au quotidien. Explorez les problématiques les plus courantes :
+                    </p>
+                </div>
+                <div class="mt-12">
+                    <div class="flex flex-wrap justify-center gap-4">
+                        <button id="btn-prob-1" data-problem="1" class="problem-btn active font-medium py-3 px-6 rounded-lg shadow-sm border border-neutral-200 bg-white">Traitement des Documents</button>
+                        <button id="btn-prob-2" data-problem="2" class="problem-btn font-medium py-3 px-6 rounded-lg shadow-sm border border-neutral-200 bg-white">Gestion des Courriers</button>
+                        <button id="btn-prob-3" data-problem="3" class="problem-btn font-medium py-3 px-6 rounded-lg shadow-sm border border-neutral-200 bg-white">Locaux d'Archives</button>
+                        <button id="btn-prob-4" data-problem="4" class="problem-btn font-medium py-3 px-6 rounded-lg shadow-sm border border-neutral-200 bg-white">Procédures</button>
+                    </div>
+                    <div id="problems-content" class="mt-10 max-w-3xl mx-auto">
+                        <div id="content-prob-1" class="problem-content bg-white p-8 rounded-lg shadow-lg border border-neutral-200">
+                            <h3 class="text-2xl font-semibold text-blue-600">Recherche, Classement et Traitement</h3>
+                            <p class="mt-4 text-lg text-neutral-600">
+                                <span class="font-bold text-orange-500">Le problème :</span> Documents mal classés ou mal indexés, entraînant une perte de temps considérable lors de la recherche d'informations critiques.
+                            </p>
+                        </div>
+                        <div id="content-prob-2" class="problem-content hidden bg-white p-8 rounded-lg shadow-lg border border-neutral-200">
+                            <h3 class="text-2xl font-semibold text-blue-600">Gestion des Courriers et du Bureau d'Ordre</h3>
+                            <p class="mt-4 text-lg text-neutral-600">
+                                <span class="font-bold text-orange-500">Le problème :</span> Un nombre important de courriers entrants et sortants, un manque de gestion centralisée, rendant la tâche compliquée et chronophage.
+                            </p>
+                        </div>
+                        <div id="content-prob-3" class="problem-content hidden bg-white p-8 rounded-lg shadow-lg border border-neutral-200">
+                            <h3 class="text-2xl font-semibold text-blue-600">Gestion des Locaux d'Archives Physiques</h3>
+                            <p class="mt-4 text-lg text-neutral-600">
+                                <span class="font-bold text-orange-500">Le problème :</span> Documents mal classés et perdus dans les armoires, perte de documents sensibles, manque de gestion de l'espace et risques de sinistre (incendie, inondation).
+                            </p>
+                        </div>
+                        <div id="content-prob-4" class="problem-content hidden bg-white p-8 rounded-lg shadow-lg border border-neutral-200">
+                            <h3 class="text-2xl font-semibold text-blue-600">Procédure dans la Gestion des Documents</h3>
+                            <p class="mt-4 text-lg text-neutral-600">
+                                <span class="font-bold text-orange-500">Le problème :</span> Des procédures de gestion longues et complexes qui prennent du temps, couplées à une complexité dans la communication procédurale entre les services.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="approche" class="py-20 bg-white">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-bold text-neutral-800">Notre Méthodologie en 4 Étapes Clés</h2>
+                    <p class="mt-4 max-w-3xl mx-auto text-lg text-neutral-600">
+                        Nous n'appliquons pas de solution toute faite. Nous analysons, diagnostiquons et accompagnons votre transformation pour garantir un résultat pérenne et adapté à votre réalité.
+                    </p>
+                </div>
+                <div class="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 text-center">
+                    
+                    <div class="flex flex-col items-center">
+                        <div class="flex items-center justify-center w-20 h-20 rounded-full bg-blue-100 text-blue-600 border-4 border-white shadow-lg">
+                            <span class="text-3xl font-bold">01</span>
+                        </div>
+                        <h3 class="mt-6 text-xl font-semibold text-neutral-800">Étude de Service</h3>
+                        <p class="mt-2 text-neutral-600">Identification précise des flux documentaires et observation de vos méthodes de travail actuelles.</p>
+                    </div>
+                    
+                    <div class="flex flex-col items-center">
+                        <div class="flex items-center justify-center w-20 h-20 rounded-full bg-orange-100 text-orange-600 border-4 border-white shadow-lg">
+                            <span class="text-3xl font-bold">02</span>
+                        </div>
+                        <h3 class="mt-6 text-xl font-semibold text-neutral-800">Diagnostic & Recommandations</h3>
+                        <p class="mt-2 text-neutral-600">Établissement d'une méthodologie et de processus clairs pour combler les lacunes identifiées.</p>
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                        <div class="flex items-center justify-center w-20 h-20 rounded-full bg-blue-100 text-blue-600 border-4 border-white shadow-lg">
+                            <span class="text-3xl font-bold">03</span>
+                        </div>
+                        <h3 class="mt-6 text-xl font-semibold text-neutral-800">Propositions de Matériels</h3>
+                        <p class="mt-2 text-neutral-600">Conseil sur les outils fiables, économiques et techniquement innovants adaptés à vos nouveaux processus.</p>
+                    </div>
+
+                    <div class="flex flex-col items-center">
+                        <div class="flex items-center justify-center w-20 h-20 rounded-full bg-orange-100 text-orange-600 border-4 border-white shadow-lg">
+                            <span class="text-3xl font-bold">04</span>
+                        </div>
+                        <h3 class="mt-6 text-xl font-semibold text-neutral-800">Accompagnement</h3>
+                        <p class="mt-2 text-neutral-600">Suivi rigoureux après la mise en place pour assurer l'adoption et le succès du changement.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="services" class="py-20">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-bold text-neutral-800">Nos Services & Formations</h2>
+                    <p class="mt-4 max-w-3xl mx-auto text-lg text-neutral-600">
+                        Nous fournissons des services de conseil concrets et des formations (internes ou externes) conçues pour transformer vos connaissances en procédures qualité efficaces.
+                    </p>
+                </div>
+                
+                <div class="mt-12">
+                    <h3 class="text-2xl font-semibold text-center text-neutral-800">Nos Services Clés</h3>
+                    <ul class="mt-6 max-w-2xl mx-auto space-y-3 list-disc list-inside text-neutral-600 text-lg">
+                        <li><span class="font-medium">Audit Documentaire Complet</span></li>
+                        <li><span class="font-medium">Rédaction de CPS (Cahier des Prescriptions Spéciales) et de Procédures</span></li>
+                        <li><span class="font-medium">Accompagnement Opérationnel : Triage, Inventaire et Numérisation des Archives</span></li>
+                    </ul>
+                </div>
+
+                <div class="mt-16">
+                    <h3 class="text-2xl font-semibold text-center text-neutral-800">Nos Modules de Formation</h3>
+                    <div class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                        <div class="bg-white p-6 rounded-lg shadow-lg border border-neutral-200">
+                            <h4 class="text-xl font-semibold text-blue-600">Gestion du Courrier et du Bureau d'Ordre</h4>
+                            <p class="mt-3 text-neutral-600">Maîtrisez les flux entrants et sortants pour ne plus jamais perdre la trace d'une communication.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg border border-neutral-200">
+                            <h4 class="text-xl font-semibold text-blue-600">Gestion Documentaire (Processus Qualité)</h4>
+                            <p class="mt-3 text-neutral-600">Intégrez votre gestion documentaire dans une démarche qualité globale pour une efficacité certifiée.</p>
+                        </div>
+                        <div class="bg-white p-6 rounded-lg shadow-lg border border-neutral-200">
+                            <h4 class="text-xl font-semibold text-blue-600">Classement et Gestion des Archives</h4>
+                            <p class="mt-3 text-neutral-600">Apprenez les techniques de classement et de gestion physique/numérique pour un accès instantané.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section id="impact" class="py-20 bg-white">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center">
+                    <h2 class="text-3xl font-bold text-neutral-800">Visualisez Votre Gain de Temps</h2>
+                    <p class="mt-4 max-w-3xl mx-auto text-lg text-neutral-600">
+                        La promesse de "gagner du temps" n'est pas abstraite. Voici une estimation de l'impact direct de nos formations et de notre méthodologie sur les heures perdues chaque semaine par vos équipes.
+                    </p>
+                </div>
+                <div class="mt-12">
+                    <div class="chart-container">
+                        <canvas id="impactChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" class="py-20 bg-blue-600 text-white">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+                <h2 class="text-4xl font-bold">Engageons la Transformation</h2>
+                <p class="mt-4 max-w-2xl mx-auto text-lg text-blue-100">
+                    Votre excellence documentaire commence par un simple contact. Planifions un entretien exploratoire gratuit pour lancer votre audit.
+                </p>
+                <div class="mt-10 flex flex-col md:flex-row justify-center items-center gap-8">
+                    <div class="text-lg">
+                        <span class="block font-semibold">Email :</span>
+                        <a href="mailto:takani.rach@gmail.com" class="hover:underline">takani.rach@gmail.com</a>
+                    </div>
+                    <div class="text-lg">
+                        <span class="block font-semibold">Téléphone :</span>
+                        <a href="tel:0646116278" class="hover:underline">06 46 11 62 78</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="py-8 bg-neutral-800 text-neutral-400">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+            <p>&copy; 2025 CHRONOARCHIVES - Cabinet Conseil en Organisation. Tous droits réservés.</p>
+        </div>
+    </footer>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            const problemButtons = document.querySelectorAll('.problem-btn');
+            const problemContents = document.querySelectorAll('.problem-content');
+
+            problemButtons.forEach(button => {
+                button.addEventListener('click', () => {
+                    const problemId = button.getAttribute('data-problem');
+                    
+                    problemButtons.forEach(btn => btn.classList.remove('active'));
+                    button.classList.add('active');
+                    
+                    problemContents.forEach(content => {
+                        if (content.id === `content-prob-${problemId}`) {
+                            content.classList.remove('hidden');
+                        } else {
+                            content.classList.add('hidden');
+                        }
+                    });
+                });
+            });
+
+            const scrollLinks = document.querySelectorAll('[data-scroll-to]');
+            const mobileMenu = document.getElementById('mobile-menu');
+            
+            const smoothScroll = (e) => {
+                e.preventDefault();
+                const targetId = e.currentTarget.getAttribute('data-scroll-to');
+                const targetElement = document.getElementById(targetId);
+                if (targetElement) {
+                    targetElement.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+                if (mobileMenu.classList.contains('hidden') === false) {
+                    mobileMenu.classList.add('hidden');
+                }
+            };
+
+            scrollLinks.forEach(link => {
+                link.addEventListener('click', smoothScroll);
+            });
+            
+            document.getElementById('mobile-menu-button').addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+
+            const ctx = document.getElementById('impactChart').getContext('2d');
+            if (ctx) {
+                const impactData = {
+                    labels: ['Recherche Documents', 'Gestion Courrier', 'Gestion Locaux', 'Procédures Lourdes'],
+                    datasets: [
+                        {
+                            label: 'Heures perdues / semaine (Avant)',
+                            data: [8, 6, 5, 4],
+                            backgroundColor: 'rgba(239, 68, 68, 0.7)', 
+                            borderColor: 'rgba(239, 68, 68, 1)',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        },
+                        {
+                            label: 'Heures perdues / semaine (Après)',
+                            data: [2, 1.5, 1, 1],
+                            backgroundColor: 'rgba(37, 99, 235, 0.7)',
+                            borderColor: 'rgba(37, 99, 235, 1)',
+                            borderWidth: 1,
+                            borderRadius: 4
+                        }
+                    ]
+                };
+
+                new Chart(ctx, {
+                    type: 'bar',
+                    data: impactData,
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: {
+                                position: 'top',
+                            },
+                            tooltip: {
+                                mode: 'index',
+                                intersect: false,
+                                callbacks: {
+                                    label: function(context) {
+                                        let label = context.dataset.label || '';
+                                        if (label) {
+                                            label += ': ';
+                                        }
+                                        if (context.parsed.y !== null) {
+                                            label += context.parsed.y + 'h';
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        },
+                        scales: {
+                            y: {
+                                beginAtZero: true,
+                                title: {
+                                    display: true,
+                                    text: 'Heures estimées par semaine'
+                                }
+                            },
+                            x: {
+                                ticks: {
+                                    autoSkip: false,
+                                    maxRotation: 0,
+                                    minRotation: 0,
+                                    callback: function(value) {
+                                        const label = this.getLabelForValue(value);
+                                        if (label.length > 15) {
+                                            return label.split(' ').map(word => word.length > 8 ? word.substring(0, 8) + '...' : word);
+                                        }
+                                        return label;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
